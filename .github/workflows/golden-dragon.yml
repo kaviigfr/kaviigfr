@@ -1,0 +1,60 @@
+name: Golden Dragon Contribution Activity
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: golden-dragon
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run tests
+        run: python -m unittest discover -v
+
+      - name: Fetch GitHub contributions
+        env:
+          GITHUB_USERNAME: kaviigfr
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/fetch_contributions.py
+
+      - name: Generate the animation
+        run: python scripts/generate_dragon.py
+
+      - name: Publish the updated GIF
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          gif=assets/animations/golden-dragon.gif
+          git add -- "$gif"
+          if git diff --cached --quiet -- "$gif"; then
+            echo "Golden Dragon GIF is unchanged."
+            exit 0
+          fi
+
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --only -m "Update Golden Dragon contribution animation" -- "$gif"
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"

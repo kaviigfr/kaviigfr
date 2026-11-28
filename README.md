@@ -11,3 +11,7 @@
 [Portfolio](https://kavija.arqeno.work) · [LinkedIn](https://www.linkedin.com/in/kavijageethika/) · [ARQENO](https://arqeno.work)
 
 </div>
+
+## Golden Dragon — Contribution Activity
+
+![Animated golden dragon crossing the GitHub contribution calendar](./assets/animations/golden-dragon.gif)
